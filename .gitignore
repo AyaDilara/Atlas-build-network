@@ -1,0 +1,7 @@
+# Windows clutter
+Thumbs.db
+desktop.ini
+# Office temp files (if you keep notes in Word)
+~$*
+# Backups
+*.bak
