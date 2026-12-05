@@ -82,7 +82,7 @@ Two more lines in the table are worth knowing:
 - **Fault:** `no ipv6 unicast-routing` on DEPOT-R1.
 - **Prediction:** I hesitated between "the packet reaches DEPOT-R1 but no reply comes back" and "the packet stops at HQ-R1".
 - **What actually happened:** without IPv6 routing, DEPOT-R1 cannot run RIPng, so it stopped advertising the depot networks. After a few minutes (RIPng, like RIP, forgets slowly), HQ-R1's routes to `2003::` and `2004::` were gone: its table only had its own networks. The packet stopped at HQ-R1.
-- **The surprise:** the ping showed only "Request timed out", not "Destination host unreachable". HQ-R1 dropped the packets because it had no route, but in this IPv6 setup it did not send an error message back, so the PC just waited.
+- **The surprise:** the ping showed only "Request timed out", not "Destination host unreachable". The cause is timing, the same as in Phase 4: the ping ran while HQ-R1 still remembered its old route to the depot. HQ-R1 kept forwarding packets to DEPOT-R1, which no longer routed IPv6 and dropped them silently. "Unreachable" only appears once HQ-R1 has forgotten the route completely (Phase 6 confirms that IPv6 routers do send it when they have no route).
 
 ![Ping from HQ-PC1 with IPv6 routing off on DEPOT-R1: only timeouts](screenshots/05-break-no-unicast-routing-ping.png)
 
@@ -94,7 +94,7 @@ Two more lines in the table are worth knowing:
 
 - **Lessons:**
   - `ipv6 unicast-routing` is the first thing to check when IPv6 does not route. A router without it looks fine (interfaces up, addresses set) but neither forwards nor advertises anything.
-  - My rule from IPv4 ("timed out" means the return path is missing, "unreachable" names the router without a route) does not carry over to IPv6 here: a missing route produced a timeout. With IPv6, the ping message alone is not enough; the routing table (`show ipv6 route`) shows where the packet really stops.
+  - With a slow protocol like RIPng, a broken network goes through a half-working phase: routes that should be gone are still used, and packets vanish silently. The ping message depends on when you test, so check the routing table (`show ipv6 route`) to see where the packet really stops.
 
 ## Decision record
 
